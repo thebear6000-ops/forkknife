@@ -1,0 +1,125 @@
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Funny Stuff</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f9f9f9; }
+    nav { margin-bottom: 20px; }
+    nav button { margin: 5px; padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; background: #6200ea; color: white; }
+    nav button:hover { background: #3700b3; }
+    #content { margin: 20px auto; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 700px; }
+    img { max-width: 100%; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>😂 Random Funny Stuff Website 😂</h1>
+  <nav>
+    <button onclick="openTab('home')">Home</button>
+    <button onclick="openTab('funny')">Funny Stuff</button>
+    <button onclick="openTab('calc')">Calculator</button>
+    <button onclick="openTab('itemshop')">Item Shop</button>
+  </nav>
+
+  <div id="content"></div>
+
+  <script>
+    const funnyThings = [
+      {type: 'joke', content: "Why don’t skeletons fight each other? Because they don’t have the guts."},
+      {type: 'joke', content: "I told my computer I needed a break, and now it won’t stop sending me Kit-Kats."},
+      {type: 'fact', content: "Funny fact: Sea otters hold hands when they sleep so they don’t drift apart."},
+      {type: 'meme', content: "https://i.imgflip.com/30zz5g.jpg"},
+      {type: 'meme', content: "https://i.imgflip.com/1bij.jpg"}
+    ];
+
+    function showFunny() {
+      const box = document.getElementById('content');
+      const random = funnyThings[Math.floor(Math.random() * funnyThings.length)];
+      if (random.type === 'meme') {
+        box.innerHTML = `<h2>Funny Meme</h2><img src="${random.content}" alt="meme"><br><button onclick="showFunny()">Next Meme</button>`;
+      } else {
+        box.innerHTML = `<h2>Haha!</h2><p>${random.content}</p><br><button onclick="showFunny()">Next Joke</button>`;
+      }
+    }
+
+    function calculate() {
+      const n1 = parseFloat(document.getElementById('num1').value);
+      const n2 = parseFloat(document.getElementById('num2').value);
+      if (!isNaN(n1) && !isNaN(n2)) {
+        document.getElementById('calc-result').innerText = `Result: ${n1 + n2}`;
+      }
+    }
+
+    async function loadItemShop() {
+      const box = document.getElementById('content');
+      box.innerHTML = `<h2>Clash Royale Item Shop</h2><p>Loading...</p>`;
+      try {
+        const response = await fetch("/shop"); // calls backend
+        const data = await response.json();
+        let html = `<h2>Item Shop</h2><ul>`;
+        data.shopOffers.forEach(offer => {
+          html += `<li>${offer.name} — ${offer.cost}${offer.currency ? ' ' + offer.currency : ''}</li>`;
+        });
+        html += `</ul>`;
+        box.innerHTML = html;
+      } catch {
+        box.innerHTML = `<h2>Item Shop</h2><p>Error loading shop.</p>`;
+      }
+    }
+
+    function openTab(tab) {
+      const box = document.getElementById('content');
+      if (tab === "home") box.innerHTML = `<p>Welcome! Here's a random fact: Bananas glow under blacklight 🍌✨</p>`;
+      if (tab === "funny") showFunny();
+      if (tab === "calc") box.innerHTML = `<h2>Calculator</h2><input id="num1" type="number"> + <input id="num2" type="number"><button onclick="calculate()">=</button><p id="calc-result"></p>`;
+      if (tab === "itemshop") loadItemShop();
+    }
+
+    openTab('home');
+  </script>
+</body>
+</html>
